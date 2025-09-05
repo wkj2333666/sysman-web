@@ -13,10 +13,10 @@ set(TEST_SRC_DIR ${CMAKE_SOURCE_DIR}/test)
 
 if(CMAKE_BUILD_TYPE STREQUAL "Debug")
     message(STATUS "Debug mode enabled")
-    add_compile_definitions(DEBUG_MODE)
+    add_compile_definitions(DEBUG)
 elseif(CMAKE_BUILD_TYPE STREQUAL "Release")
     message(STATUS "Release mode enabled")
-    add_compile_definitions(RELEASE_MODE)
+    add_compile_definitions(RELEASE)
 endif()
 
 file(GLOB SOURCES ${SRC_DIR}/*.cpp)
@@ -31,6 +31,8 @@ add_executable(main ${SOURCES})
 # add test
 add_executable(mytest ${TEST_SRC})
 add_test(NAME run_test COMMAND mytest)
+# add run command
+add_custom_target(run COMMAND main DEPENDS main WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
 
 target_include_directories(main PRIVATE ${INCLUDE_DIR})
 target_include_directories(time PRIVATE ${INCLUDE_DIR})

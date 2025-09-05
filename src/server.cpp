@@ -37,6 +37,7 @@ Server::Server(const char *ip_addr, unsigned port) : pool(), sock_fd(0) {
 Server::~Server() { close(sock_fd); }
 
 void Server::run() {
+    pool.start();
     while (!stop) {
         sockaddr_in client_addr{};
         socklen_t client_len = sizeof(client_addr);
@@ -46,6 +47,9 @@ void Server::run() {
             perror("accept");
             continue;
         }
+#ifdef DEBUG
+        std::cout << "Received socket with conn_fd: " << conn_fd << std::endl;
+#endif // DEBUG
 
         pool.submit([conn_fd]() { handle_request(conn_fd); });
     }
@@ -55,7 +59,7 @@ void Server::run() {
 
 void Server::handle_request(int conn_fd) {
     // read request
-    char* buffer = new char[1024];
+    char *buffer = new char[1024];
     ssize_t request_size = read(conn_fd, buffer, 1023);
     if (request_size <= 0) {
         delete[] buffer;
@@ -63,6 +67,11 @@ void Server::handle_request(int conn_fd) {
         std::cerr << "Failed to read request." << std::endl;
         return;
     }
+    buffer[request_size] = 0;
+
+#ifdef DEBUG
+    std::cout << std::format("\nGot request: {}\n", buffer) << std::endl;
+#endif // DEBUG
 
     // parse request
     std::stringstream request_stream(buffer);
@@ -72,16 +81,27 @@ void Server::handle_request(int conn_fd) {
     std::string tmp;
 
     request_stream >> method >> url >> http_version;
-    for (int i=0; i<4; i++) {
-        std::getline(request_stream, tmp);
+    while (std::getline(request_stream, tmp)) {
+        if (tmp == "")
+            break;
         request_head += tmp;
     }
     while (std::getline(request_stream, tmp))
         request_body += tmp;
+#ifdef DEBUG
+    std::cout << std::format("Parsing result:\nmethod: {}\nurl: {}\nHTTP "
+                             "version: {}\nHead:\n{}\nBody:\n{}",
+                             method, url, http_version, request_head,
+                             request_body)
+              << std::endl;
+#endif // DEBUG
 
     // router
     if (method != "GET") {
         std::string response = render_bad_method(method);
+#ifdef DEBUG
+        std::cout << std::format("Response:\n{}", response) << std::endl;
+#endif // DEBUG
         write(conn_fd, response.c_str(), response.size() * sizeof(char));
     }
     // TODO: else

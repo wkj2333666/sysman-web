@@ -2,6 +2,7 @@
 #include <array>
 #include <condition_variable>
 #include <cstddef>
+#include <format>
 #include <functional>
 #include <mutex>
 #include <optional>
@@ -11,6 +12,10 @@
 #include <thread>
 #include <tuple>
 #include <vector>
+
+#ifdef DEBUG
+#include <iostream>
+#endif // DEBUG
 
 class Worker {
     using Task = std::function<void()>;
@@ -68,7 +73,7 @@ template <unsigned CPU_CORE_NUM> class ThreadPool {
 
         for (size_t i = 0; i < CPU_CORE_NUM; i++) {
             workers[i].emplace(&is_available[i], &locks[i], &tasks_buffer[i],
-                            &has_task_cvs[i], _stop);
+                               &has_task_cvs[i], _stop);
             loads.push(std::make_tuple(i, 0));
             sem_init(&is_available[i], 0, 1);
         }
@@ -116,6 +121,11 @@ void ThreadPool<CPU_CORE_NUM>::submit(Task task) {
     }
     for (Load &load : iter_buffer)
         loads.push(load);
+
+#ifdef DEBUG
+    std::cout << std::format("Worker {} began to work.", target_worker_idx)
+              << std::endl;
+#endif // DEBUG
 
     // second, send the task to worker
     locks[target_worker_idx].lock();
