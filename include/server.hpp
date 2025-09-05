@@ -32,8 +32,12 @@ class Server {
     ModuleTable module_table;
 
     void handle_request(int conn_fd);
+    void handle_module_request(const std::string &module, const std::string &method, int conn_fd);
+    void router(const std::string &url, const std::string &method, int conn_fd);
+
+    void load_module(const std::string &module); // guarantee module is valid
+    void unload_module(const std::string &module); // same as above
     void unload_all_modules();
-    void router(std::string &url, std::string &method, int conn_fd);
 
   public:
     Server(const char *ip_addr, unsigned port);
