@@ -1,10 +1,11 @@
 #include <format>
 #include <iostream>
+#include <map>
 #include <string>
 #include <sys/types.h>
 #include <system_error>
+#include <tuple>
 #include <unistd.h>
-#include <unordered_map>
 
 #include "server.hpp"
 
@@ -71,21 +72,21 @@ void Server::handle_request(int conn_fd) {
     buffer[request_size] = 0;
 
 #ifdef DEBUG
-    std::cout << std::format("\nGot request: {}\n", buffer) << std::endl;
+    std::cout << std::format("\nGot request:\n{}", buffer) << std::endl;
 #endif // DEBUG
 
     // parse request
     std::stringstream request_stream(buffer);
     std::string method, url, http_version;
-    std::string request_head;
+    std::map<std::string, std::string> request_headers;
     std::string request_body;
 
+    request_stream >> method >> url >> http_version;
     // drop the <CR> after request line
     std::string tmp;
     std::getline(request_stream, tmp);
 
     // parse request head
-    std::unordered_map<std::string, std::string> headers;
     while (std::getline(request_stream, tmp)) {
         if (!tmp.empty() && tmp.back() == '\r')
             // remove the '\r' at the end of each line
@@ -97,22 +98,25 @@ void Server::handle_request(int conn_fd) {
         if (pos != std::string::npos) {
             std::string key = tmp.substr(0, pos);
             std::string value = tmp.substr(pos + 1);
-            headers[trim(key)] = trim(value);
+            request_headers[trim(key)] = trim(value);
         }
     }
 
     // read request body according to Content-Length
-    if (headers.count("Content-Length")) {
-        int len = std::stoi(headers["Content-Length"]);
+    if (request_headers.count("Content-Length")) {
+        int len = std::stoi(request_headers["Content-Length"]);
         request_body.resize(len);
         request_stream.read(&request_body[0], len);
     }
 
 #ifdef DEBUG
+    std::string head_fmt;
+    for (auto &pair : request_headers) {
+        ((head_fmt += std::get<0>(pair)) += ": ") += std::get<1>(pair) += "\n";
+    }
     std::cout << std::format("Parsing result:\nmethod: {}\nurl: {}\nHTTP "
                              "version: {}\nHead:\n{}\nBody:\n{}",
-                             method, url, http_version, request_head,
-                             request_body)
+                             method, url, http_version, head_fmt, request_body)
               << std::endl;
 #endif // DEBUG
 
