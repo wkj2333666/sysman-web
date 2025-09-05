@@ -46,7 +46,10 @@ void Server::run() {
 
         int conn_fd = accept(sock_fd, (sockaddr *)&client_addr, &client_len);
         if (conn_fd < 0) {
-            perror("accept");
+            // graceful exit
+            if (errno != EINTR) {
+                perror("accept");
+            }
             continue;
         }
 #ifdef DEBUG
