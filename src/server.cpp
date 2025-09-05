@@ -49,6 +49,7 @@ void Server::run() {
 
         pool.submit([conn_fd]() { handle_request(conn_fd); });
     }
+    std::cout << "Shutting down server gracefully..." << std::endl;
     pool.stop();
 }
 
