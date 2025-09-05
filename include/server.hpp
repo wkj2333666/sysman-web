@@ -1,13 +1,11 @@
 #pragma once
-#include <format>
-#include <iostream>
+#include <csignal>
 #include <sstream>
 #include <string>
 
 #include <arpa/inet.h>
 #include <netinet/in.h>
 #include <sys/socket.h>
-#include <system_error>
 #include <unistd.h>
 
 #include "ThreadPool.hpp"
@@ -21,6 +19,8 @@ std::string render_ok(std::stringstream &content);
 std::string render_not_found(std::string &url);
 std::string render_bad_method(std::string &method);
 
+void sigint_handler(int signo);
+
 class Server {
     ThreadPool<22> pool;
     int sock_fd;
@@ -31,4 +31,5 @@ class Server {
     ~Server();
 
     void run();
+    static bool stop;
 };

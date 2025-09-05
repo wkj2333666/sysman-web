@@ -1,5 +1,13 @@
-#include "server.hpp"
+#include <format>
+#include <iostream>
+#include <string>
+#include <sys/types.h>
+#include <system_error>
 #include <unistd.h>
+
+#include "server.hpp"
+
+bool Server::stop = false;
 
 Server::Server(const char *ip_addr, unsigned port) : pool(), sock_fd(0) {
     sock_fd = socket(AF_INET, SOCK_STREAM, 0);
@@ -26,29 +34,63 @@ Server::Server(const char *ip_addr, unsigned port) : pool(), sock_fd(0) {
     std::cout << std::format("Listening on {}:{}", ip_addr, port) << std::endl;
 }
 
-Server::~Server() {
-    close(sock_fd);
-}
+Server::~Server() { close(sock_fd); }
 
 void Server::run() {
-    while (true) {
+    while (!stop) {
         sockaddr_in client_addr{};
         socklen_t client_len = sizeof(client_addr);
 
-        int conn_fd = accept(sock_fd, (sockaddr*)&client_addr, &client_len);
+        int conn_fd = accept(sock_fd, (sockaddr *)&client_addr, &client_len);
         if (conn_fd < 0) {
             perror("accept");
             continue;
         }
 
-        pool.submit([conn_fd]() {
-            handle_request(conn_fd);
-        });
+        pool.submit([conn_fd]() { handle_request(conn_fd); });
     }
+    pool.stop();
 }
 
 void Server::handle_request(int conn_fd) {
-    // do something
+    // read request
+    char* buffer = new char[1024];
+    ssize_t request_size = read(conn_fd, buffer, 1023);
+    if (request_size <= 0) {
+        delete[] buffer;
+        close(conn_fd);
+        std::cerr << "Failed to read request." << std::endl;
+        return;
+    }
 
+    // parse request
+    std::stringstream request_stream(buffer);
+    std::string method, url, http_version;
+    std::string request_head;
+    std::string request_body;
+    std::string tmp;
+
+    request_stream >> method >> url >> http_version;
+    for (int i=0; i<4; i++) {
+        std::getline(request_stream, tmp);
+        request_head += tmp;
+    }
+    while (std::getline(request_stream, tmp))
+        request_body += tmp;
+
+    // router
+    if (method != "GET") {
+        std::string response = render_bad_method(method);
+        write(conn_fd, response.c_str(), response.size() * sizeof(char));
+    }
+    // TODO: else
+
+    delete[] buffer;
     close(conn_fd);
+}
+
+void sigint_handler(int signo) {
+    if (signo == SIGINT) {
+        Server::stop = true;
+    }
 }
