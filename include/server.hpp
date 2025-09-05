@@ -1,12 +1,34 @@
 #pragma once
-#include <string>
+#include <format>
+#include <iostream>
 #include <sstream>
+#include <string>
 
-extern const char* const ok_response;
-extern const char* const bad_request_response;
-extern const char* const not_found_response_template;
-extern const char* const bad_method_response_template;
+#include <arpa/inet.h>
+#include <netinet/in.h>
+#include <sys/socket.h>
+#include <system_error>
+#include <unistd.h>
 
-std::string render_ok(std::stringstream& content);
-std::string render_not_found(std::string& url);
-std::string render_bad_method(std::string& method);
+#include "ThreadPool.hpp"
+
+extern const char *const ok_response;
+extern const char *const bad_request_response;
+extern const char *const not_found_response_template;
+extern const char *const bad_method_response_template;
+
+std::string render_ok(std::stringstream &content);
+std::string render_not_found(std::string &url);
+std::string render_bad_method(std::string &method);
+
+class Server {
+    ThreadPool<22> pool;
+    int sock_fd;
+
+    static void handle_request(int conn_fd);
+  public:
+    Server(const char *ip_addr, unsigned port);
+    ~Server();
+
+    void run();
+};
