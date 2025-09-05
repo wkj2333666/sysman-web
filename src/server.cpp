@@ -132,14 +132,7 @@ void Server::handle_request(int conn_fd) {
 #endif // DEBUG
 
     // router
-    if (method != "GET") {
-        std::string response = render_bad_method(method);
-#ifdef DEBUG
-        std::cout << std::format("Response:\n{}", response) << std::endl;
-#endif // DEBUG
-        write(conn_fd, response.c_str(), response.size() * sizeof(char));
-    }
-    // TODO: else
+    router(url, method, conn_fd);
 
     delete[] buffer;
     close(conn_fd);

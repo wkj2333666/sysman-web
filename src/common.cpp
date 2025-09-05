@@ -1,11 +1,12 @@
 #include "server.hpp"
 #include <cctype>
 #include <format>
+#include <unistd.h>
 
 /* HTTP response and header for a successful request.*/
 constexpr const char *ok_response = "HTTP/1.0 200 OK\n"
-                          "Content-type: text/html\n"
-                          "\n";
+                                    "Content-type: text/html\n"
+                                    "\n";
 
 /* HTTP response, header, and body, indicating that we didn’tunderstand the
  * request. */
@@ -61,15 +62,15 @@ std::string render_ok(std::stringstream &content) {
     return html;
 }
 
-std::string render_not_found(std::string &url) {
+std::string render_not_found(const std::string &url) {
     return std::format(not_found_response_template, url);
 }
 
-std::string render_bad_method(std::string &method) {
+std::string render_bad_method(const std::string &method) {
     return std::format(bad_method_response_template, method);
 }
 
-std::string trim(std::string &origin) {
+std::string trim(const std::string &origin) {
     size_t begin = 0;
     size_t end = origin.size();
     while (begin != end && std::isspace(origin[begin]))
@@ -83,4 +84,14 @@ std::string trim(std::string &origin) {
         end--;
 
     return origin.substr(begin, end - begin);
+}
+
+void response_bad_method(int conn_fd, const std::string &method) {
+    std::string response = render_bad_method(method);
+    write(conn_fd, response.c_str(), response.size() * sizeof(char));
+}
+
+void response_not_found(int conn_fd, const std::string &url) {
+    std::string response = render_not_found(url);
+    write(conn_fd, response.c_str(), response.size() * sizeof(char));
 }

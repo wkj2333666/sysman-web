@@ -1,12 +1,12 @@
 #pragma once
+#include <arpa/inet.h>
+#include <csignal>
+#include <map>
+#include <netinet/in.h>
 #include <sstream>
 #include <string>
-#include <csignal>
-#include <arpa/inet.h>
-#include <netinet/in.h>
 #include <sys/socket.h>
 #include <unistd.h>
-#include <map>
 
 #include "ThreadPool.hpp"
 
@@ -16,9 +16,12 @@ extern const char *const not_found_response_template;
 extern const char *const bad_method_response_template;
 
 std::string render_ok(std::stringstream &content);
-std::string render_not_found(std::string &url);
-std::string render_bad_method(std::string &method);
-std::string trim(std::string &origin);
+std::string render_not_found(const std::string &url);
+std::string render_bad_method(const std::string &method);
+std::string trim(const std::string &origin);
+
+void response_bad_method(int conn_fd, const std::string &method);
+void response_not_found(int conn_fd, const std::string &url);
 
 void sigint_handler(int signo);
 
