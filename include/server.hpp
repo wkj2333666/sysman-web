@@ -1,8 +1,7 @@
 #pragma once
-#include <csignal>
 #include <sstream>
 #include <string>
-
+#include <csignal>
 #include <arpa/inet.h>
 #include <netinet/in.h>
 #include <sys/socket.h>
@@ -18,6 +17,7 @@ extern const char *const bad_method_response_template;
 std::string render_ok(std::stringstream &content);
 std::string render_not_found(std::string &url);
 std::string render_bad_method(std::string &method);
+std::string trim(std::string &origin);
 
 void sigint_handler(int signo);
 
@@ -26,6 +26,7 @@ class Server {
     int sock_fd;
 
     static void handle_request(int conn_fd);
+
   public:
     Server(const char *ip_addr, unsigned port);
     ~Server();

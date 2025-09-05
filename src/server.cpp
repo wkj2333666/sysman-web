@@ -4,6 +4,7 @@
 #include <sys/types.h>
 #include <system_error>
 #include <unistd.h>
+#include <unordered_map>
 
 #include "server.hpp"
 
@@ -78,16 +79,35 @@ void Server::handle_request(int conn_fd) {
     std::string method, url, http_version;
     std::string request_head;
     std::string request_body;
-    std::string tmp;
 
-    request_stream >> method >> url >> http_version;
+    // drop the <CR> after request line
+    std::string tmp;
+    std::getline(request_stream, tmp);
+
+    // parse request head
+    std::unordered_map<std::string, std::string> headers;
     while (std::getline(request_stream, tmp)) {
-        if (tmp == "")
+        if (!tmp.empty() && tmp.back() == '\r')
+            // remove the '\r' at the end of each line
+            tmp.pop_back();
+        if (tmp.empty())
             break;
-        request_head += tmp;
+
+        auto pos = tmp.find(":");
+        if (pos != std::string::npos) {
+            std::string key = tmp.substr(0, pos);
+            std::string value = tmp.substr(pos + 1);
+            headers[trim(key)] = trim(value);
+        }
     }
-    while (std::getline(request_stream, tmp))
-        request_body += tmp;
+
+    // read request body according to Content-Length
+    if (headers.count("Content-Length")) {
+        int len = std::stoi(headers["Content-Length"]);
+        request_body.resize(len);
+        request_stream.read(&request_body[0], len);
+    }
+
 #ifdef DEBUG
     std::cout << std::format("Parsing result:\nmethod: {}\nurl: {}\nHTTP "
                              "version: {}\nHead:\n{}\nBody:\n{}",

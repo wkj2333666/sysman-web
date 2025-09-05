@@ -1,4 +1,5 @@
 #include "server.hpp"
+#include <cctype>
 #include <format>
 
 /* HTTP response and header for a successful request.*/
@@ -66,4 +67,20 @@ std::string render_not_found(std::string &url) {
 
 std::string render_bad_method(std::string &method) {
     return std::format(bad_method_response_template, method);
+}
+
+std::string trim(std::string &origin) {
+    size_t begin = 0;
+    size_t end = origin.size();
+    while (begin != end && std::isspace(origin[begin]))
+        begin++;
+
+    // all whitespace
+    if (begin == end)
+        return "";
+
+    while (begin != end && std::isspace(origin[end - 1]))
+        end--;
+
+    return origin.substr(begin, end - begin);
 }
