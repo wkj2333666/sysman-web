@@ -61,7 +61,7 @@ void Server::run() {
         std::cout << "Received socket with conn_fd: " << conn_fd << std::endl;
 #endif // DEBUG
 
-        pool.submit([conn_fd]() { handle_request(conn_fd); });
+        pool.submit([conn_fd, this]() { handle_request(conn_fd); });
     }
     // shutdown
     std::cout << "Shutting down server gracefully..." << std::endl;
@@ -147,5 +147,18 @@ void sigint_handler(int signo) {
 void Server::unload_all_modules() {
     for (auto &pair : module_table) {
         dlclose(std::get<1>(pair));
+    }
+}
+
+void Server::router(std::string &url, std::string &method, int conn_fd) {
+    if (url == "/") {
+        if (method == "GET")
+            response_ok(conn_fd, "Hello, world!");
+        else
+            response_bad_method(conn_fd, method);
+    } else if (module_table.find(url) != module_table.end()) {
+        
+    } else {
+        response_not_found(conn_fd, url);
     }
 }

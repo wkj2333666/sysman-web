@@ -95,3 +95,9 @@ void response_not_found(int conn_fd, const std::string &url) {
     std::string response = render_not_found(url);
     write(conn_fd, response.c_str(), response.size() * sizeof(char));
 }
+
+void response_ok(int conn_fd, const std::string &content) {
+    std::stringstream content_stream(content);
+    std::string response = render_ok(content_stream);
+    write(conn_fd, response.c_str(), response.size() * sizeof(char));
+}

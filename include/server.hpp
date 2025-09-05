@@ -18,11 +18,11 @@ extern const char *const bad_method_response_template;
 std::string render_ok(std::stringstream &content);
 std::string render_not_found(const std::string &url);
 std::string render_bad_method(const std::string &method);
-std::string trim(const std::string &origin);
-
 void response_bad_method(int conn_fd, const std::string &method);
 void response_not_found(int conn_fd, const std::string &url);
+void response_ok(int conn_fd, const std::string &content);
 
+std::string trim(const std::string &origin);
 void sigint_handler(int signo);
 
 class Server {
@@ -31,8 +31,9 @@ class Server {
     using ModuleTable = std::map<std::string, void *>;
     ModuleTable module_table;
 
-    static void handle_request(int conn_fd);
+    void handle_request(int conn_fd);
     void unload_all_modules();
+    void router(std::string &url, std::string &method, int conn_fd);
 
   public:
     Server(const char *ip_addr, unsigned port);
