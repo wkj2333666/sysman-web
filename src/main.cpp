@@ -10,8 +10,8 @@ int main() {
     sigaction(SIGINT, &sa, nullptr);
 
     Server server("127.0.0.1", 8080);
+    // infinite loop, until receive SIGINT
     server.run();
 
-    std::cout << "Server shut down gracefully." << std::endl;
     return 0;
 }

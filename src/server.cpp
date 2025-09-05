@@ -1,3 +1,4 @@
+#include <dlfcn.h>
 #include <format>
 #include <iostream>
 #include <map>
@@ -11,7 +12,8 @@
 
 bool Server::stop = false;
 
-Server::Server(const char *ip_addr, unsigned port) : pool(), sock_fd(0) {
+Server::Server(const char *ip_addr, unsigned port)
+    : pool(), sock_fd(0), module_table() {
     sock_fd = socket(AF_INET, SOCK_STREAM, 0);
     if (sock_fd < 0)
         throw std::system_error(errno, std::system_category(),
@@ -39,7 +41,10 @@ Server::Server(const char *ip_addr, unsigned port) : pool(), sock_fd(0) {
 Server::~Server() { close(sock_fd); }
 
 void Server::run() {
+    // init and launch pool!
+    pool.set_module_table(&module_table);
     pool.start();
+
     while (!stop) {
         sockaddr_in client_addr{};
         socklen_t client_len = sizeof(client_addr);
@@ -58,8 +63,11 @@ void Server::run() {
 
         pool.submit([conn_fd]() { handle_request(conn_fd); });
     }
+    // shutdown
     std::cout << "Shutting down server gracefully..." << std::endl;
     pool.stop();
+    unload_all_modules();
+    std::cout << "Server shut down gracefully." << std::endl;
 }
 
 void Server::handle_request(int conn_fd) {
@@ -140,5 +148,11 @@ void Server::handle_request(int conn_fd) {
 void sigint_handler(int signo) {
     if (signo == SIGINT) {
         Server::stop = true;
+    }
+}
+
+void Server::unload_all_modules() {
+    for (auto &pair : module_table) {
+        dlclose(std::get<1>(pair));
     }
 }

@@ -6,6 +6,7 @@
 #include <netinet/in.h>
 #include <sys/socket.h>
 #include <unistd.h>
+#include <map>
 
 #include "ThreadPool.hpp"
 
@@ -24,8 +25,11 @@ void sigint_handler(int signo);
 class Server {
     ThreadPool<22> pool;
     int sock_fd;
+    using ModuleTable = std::map<std::string, void *>;
+    ModuleTable module_table;
 
     static void handle_request(int conn_fd);
+    void unload_all_modules();
 
   public:
     Server(const char *ip_addr, unsigned port);

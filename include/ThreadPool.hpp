@@ -4,6 +4,7 @@
 #include <cstddef>
 #include <format>
 #include <functional>
+#include <map>
 #include <mutex>
 #include <optional>
 #include <queue>
@@ -43,7 +44,9 @@ class Worker {
 template <unsigned CPU_CORE_NUM> class ThreadPool {
     using Task = std::function<void()>;
     using Load = std::tuple<size_t, unsigned>;
+    using ModuleTable = std::map<std::string, void *>;
 
+    ModuleTable *module_table;
     std::array<std::optional<Worker>, CPU_CORE_NUM> workers;
     std::priority_queue<Load, std::vector<Load>,
                         std::function<bool(const Load &, const Load &)>>
@@ -60,7 +63,8 @@ template <unsigned CPU_CORE_NUM> class ThreadPool {
 
   public:
     ThreadPool()
-        : workers(), loads([](const Load &t1, const Load &t2) {
+        : module_table(nullptr), workers(),
+          loads([](const Load &t1, const Load &t2) {
               return std::get<1>(t1) > std::get<1>(t2);
           }),
           is_available(nullptr), locks(nullptr), tasks_buffer(nullptr),
@@ -89,6 +93,7 @@ template <unsigned CPU_CORE_NUM> class ThreadPool {
         delete _stop;
     }
 
+    void set_module_table(ModuleTable* table);
     void submit(Task task);
     void start();
     void stop();
@@ -149,4 +154,9 @@ template <unsigned CPU_CORE_NUM> void ThreadPool<CPU_CORE_NUM>::stop() {
     for (auto &worker : workers) {
         worker->stop();
     }
+}
+
+template <unsigned CPU_CORE_NUM>
+void ThreadPool<CPU_CORE_NUM>::set_module_table(ModuleTable* table) {
+    module_table = table;
 }
