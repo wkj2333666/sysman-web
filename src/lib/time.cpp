@@ -17,7 +17,7 @@ void get_utc_time(char *buf) {
     fin >> dropped >> dropped >> rtc_date;
 
     std::string result = "UTC time: " + rtc_date + " " + rtc_time;
-    std::strncpy(buf, result.c_str(), result.size() * sizeof(char));
+    strcpy(buf, result.c_str());
     buf[result.size()] = 0;
 }
 
