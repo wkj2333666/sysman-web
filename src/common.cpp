@@ -47,6 +47,22 @@ constexpr const char *bad_method_response_template =
     "</body>\n"
     "</html>\n";
 
+// Internal Server Error
+constexpr const char *internal_error_template =
+    "HTTP/1.1 500 Internal Server Error\n"
+    "Content-Type: text/html; Content-Length: 123\n"
+    "\n"
+    "<!doctype html>\n"
+    "<html>\n"
+    "<head><title>500 Internal Server Error</title></head>\n"
+    "<body>\n"
+    "<h1>500 Internal Server Error</h1>\n"
+    "<p>The server was unable to complete your request. Please try again "
+    "later.</p>\n"
+    "<p>Error message: {}</p>\n"
+    "</body>\n"
+    "</html>\n";
+
 std::string render_ok(std::stringstream &content) {
     std::string html = ok_response;
     html += "<html>\n"
@@ -68,6 +84,10 @@ std::string render_not_found(const std::string &url) {
 
 std::string render_bad_method(const std::string &method) {
     return std::format(bad_method_response_template, method);
+}
+
+std::string render_internal_error(const std::string &msg) {
+    return std::format(internal_error_template, msg);
 }
 
 std::string trim(const std::string &origin) {
@@ -102,3 +122,7 @@ void response_ok(int conn_fd, const std::string &content) {
     write(conn_fd, response.c_str(), response.size() * sizeof(char));
 }
 
+void response_internal_error(int conn_fd, const std::string &msg) {
+    std::string response = render_internal_error(msg);
+    write(conn_fd, response.c_str(), response.size() * sizeof(char));
+}

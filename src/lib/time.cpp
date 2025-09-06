@@ -1,13 +1,13 @@
 #include "time.hpp"
+#include "server.hpp"
 #include <cstring>
 #include <fstream>
-#include <stdexcept>
 #include <string>
 
 void get_utc_time(char * buf, size_t buf_size) {
     std::string utc_path = "/proc/driver/rtc";
     std::ifstream fin(utc_path);
-    if (!fin) throw std::runtime_error("Failed to get UTC time!");
+    if (!fin) throw ServerInternalError("Failed to get UTC time!");
 
     std::string rtc_time;
     std::string rtc_date;
