@@ -17,8 +17,8 @@ int main() {
         return 1;
     }
 
-    char *utc_time = new char[128];
-    get_utc_time(utc_time, 128);
+    char *utc_time = new char[256];
+    get_utc_time(utc_time);
     std::cout << utc_time << std::endl;
     delete[] utc_time;
 
