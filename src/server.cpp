@@ -40,7 +40,7 @@ Server::Server(const char *ip_addr, unsigned port)
 
 Server::~Server() { close(sock_fd); }
 
-void Server::run() {
+void Server::run() noexcept {
     // init and launch pool!
     pool.set_module_table(&module_table);
     pool.start();
@@ -77,8 +77,9 @@ void Server::handle_request(int conn_fd) {
     if (request_size <= 0) {
         delete[] buffer;
         close(conn_fd);
-        std::cerr << "Failed to read request." << std::endl;
-        return;
+        throw ServerInternalError(
+            std::format("Failed to read request of connection {}", conn_fd)
+        );
     }
     buffer[request_size] = 0;
 

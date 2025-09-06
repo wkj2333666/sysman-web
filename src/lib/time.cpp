@@ -19,3 +19,7 @@ void get_utc_time(char * buf, size_t buf_size) {
     std::strncpy(buf, result.c_str(), buf_size);
     buf[result.size()] = 0;
 }
+
+void module_func(char * buf, size_t buf_size) {
+    get_utc_time(buf, buf_size);
+}

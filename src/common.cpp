@@ -16,7 +16,7 @@ constexpr const char *bad_request_response =
     "\n"
     "<html>\n"
     "<body>\n"
-    "<h1>Bad Request</h1>\n"
+    "<h1>400 Bad Request</h1>\n"
     "<p>This server did not understand your request.</p>\n"
     "</body>\n"
     "</html>\n";
@@ -29,7 +29,7 @@ constexpr const char *not_found_response_template =
     "\n"
     "<html>\n"
     "<body>\n"
-    "<h1>Not Found</h1>\n"
+    "<h1>404 Not Found</h1>\n"
     "<p>The requested URL {} was not found on this server.</p>\n"
     "</body>\n"
     "</html>\n";
@@ -42,7 +42,7 @@ constexpr const char *bad_method_response_template =
     "\n"
     "<html>\n"
     "<body>\n"
-    "<h1>Method Not Implemented</h1>\n"
+    "<h1>501 Method Not Implemented</h1>\n"
     "<p>The method {} is not implemented by this server.</p>\n"
     "</body>\n"
     "</html>\n";
@@ -51,7 +51,7 @@ std::string render_ok(std::stringstream &content) {
     std::string html = ok_response;
     html += "<html>\n"
             "<body>\n"
-            "<h1>OK</h1>\n";
+            "<h1>200 OK</h1>\n";
     std::string buf;
     while (std::getline(content, buf)) {
         (html += "<p>") += buf += "</p>\n";
@@ -101,3 +101,4 @@ void response_ok(int conn_fd, const std::string &content) {
     std::string response = render_ok(content_stream);
     write(conn_fd, response.c_str(), response.size() * sizeof(char));
 }
+
