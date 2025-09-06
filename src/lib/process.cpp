@@ -1,3 +1,7 @@
+#include <algorithm>
+#include <cctype>
+#include <cstring>
+#include <dirent.h>
 #include <format>
 #include <fstream>
 #include <grp.h>
@@ -44,7 +48,9 @@ void ProcInfo::read_status_file() {
     std::string status_path = std::format("/proc/{}/status", pid);
     std::ifstream fin(status_path);
     if (!fin)
-        throw ServerInternalError("Failed to open file: " + status_path);
+        throw ServerInternalError(
+            std::format("at file {} and line {}: Failed to open file: {}",
+                        __FILE__, __LINE__, status_path));
 
     std::string drop;
     while (fin >> drop && drop != "Name:") {
@@ -59,6 +65,8 @@ void ProcInfo::read_status_file() {
     while (fin >> drop && drop != "VmRSS:") {
     }
     fin >> rss;
+    if (rss.empty())
+        rss = "0";
 }
 
 ProcInfo::ProcInfo(const std::string &_pid)
@@ -69,13 +77,49 @@ ProcInfo::ProcInfo(const std::string &_pid)
 }
 
 std::string ProcInfo::format() const {
-    return std::format("Process Infomation:\n"
-                       "Program Name:\t{}\n"
-                       "Pid:\t{}\n"
-                       "Uid:\t{}\n"
-                       "User:\t{}\n"
-                       "Gid:\t{}\n"
-                       "Group:\t{}\n"
-                       "VmRSS:\t{} KB\n",
+    return std::format("Program Name: {}\t"
+                       "Pid: {}\t"
+                       "Uid: {}\t"
+                       "User: {}\t"
+                       "Gid: {}\t"
+                       "Group: {}\t"
+                       "VmRSS: {} KB\t\n",
                        program, pid, uid, user, gid, group, rss);
 }
+
+std::vector<std::string> get_pid_vector() {
+    constexpr const char *proc_path = "/proc/";
+    DIR *proc_dir = opendir(proc_path);
+    if (!proc_dir)
+        throw ServerInternalError(
+            std::format("Failed to open directory: {}", proc_path));
+
+    std::vector<std::string> pid_v;
+    struct dirent *entry;
+    while ((entry = readdir(proc_dir)) != nullptr) {
+        std::string entry_name = entry->d_name;
+        if (!entry_name.empty() &&
+            std::all_of(entry_name.begin(), entry_name.end(), isdigit)) {
+            pid_v.push_back(entry_name);
+        }
+    }
+
+    closedir(proc_dir);
+    return pid_v;
+}
+
+void get_proc_info(char *buf) {
+    std::string result;
+    auto pid_v = get_pid_vector();
+    for (auto &pid : pid_v) {
+        try {
+            result += ProcInfo(pid).format();
+        } catch (ServerInternalError) {
+            continue;
+        }
+    }
+
+    strcpy(buf, result.c_str());
+}
+
+void module_func(char *buf) { get_proc_info(buf); }

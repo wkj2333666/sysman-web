@@ -65,7 +65,8 @@ void Server::use_module(int conn_fd, const std::string &module) {
             std::format("dlsym failed in module {}: {}", module, dlerror()));
     }
 
-    char *buffer = new char[512];
+    // alloccate buffer
+    char *buffer = new char[409600];
     loaded_module_func(buffer);
     response_ok(conn_fd, buffer);
 
