@@ -70,7 +70,7 @@ void Server::run() noexcept {
     std::cout << "Server shut down gracefully." << std::endl;
 }
 
-void Server::handle_request(int conn_fd) {
+void Server::handle_request(int conn_fd) noexcept {
     char *buffer = new char[1024];
     try {
         // read request
@@ -137,7 +137,7 @@ void Server::handle_request(int conn_fd) {
 
         delete[] buffer;
         close(conn_fd);
-    } catch (const ServerInternalError & e) {
+    } catch (const ServerInternalError &e) {
         response_internal_error(conn_fd, e.what());
 
         delete[] buffer;
@@ -155,7 +155,12 @@ void Server::router(const std::string &url, const std::string &method,
                     int conn_fd) {
     if (url == "/") {
         if (method == "GET")
-            response_ok(conn_fd, "Hello, world!");
+            response_ok(conn_fd, "Hello!\nPlease visit /help to get API help!");
+        else
+            response_bad_method(conn_fd, method);
+    } else if (url == "/help") {
+        if (method == "GET")
+            response_help(conn_fd);
         else
             response_bad_method(conn_fd, method);
     } else if (url == "/time") {

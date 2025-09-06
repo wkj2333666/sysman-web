@@ -63,6 +63,20 @@ constexpr const char *internal_error_template =
     "</body>\n"
     "</html>\n";
 
+constexpr const char *api_help = 
+    "This server has following available APIs:\n"
+    "GET /: greeting page\n"
+    "GET /help: API help\n"
+    "POST /<module-name>: load a module\n"
+    "DELETE /<module-name>: unload a module\n"
+    "GET /<module-name>: if the module has been loaded, you can use the module via this API\n"
+    "\n"
+    "This server has 4 available modules:\n"
+    "time: get UTC time of the server\n"
+    "issue: get the release info of the OS of the server\n"
+    "process: get the info of running processes of the server\n"
+    "diskfree: get the disk usage info of the server\n";
+
 std::string render_ok(std::stringstream &content) {
     std::string html = ok_response;
     html += "<html>\n"
@@ -124,5 +138,11 @@ void response_ok(int conn_fd, const std::string &content) {
 
 void response_internal_error(int conn_fd, const std::string &msg) {
     std::string response = render_internal_error(msg);
+    write(conn_fd, response.c_str(), response.size() * sizeof(char));
+}
+
+void response_help(int conn_fd) {
+    std::stringstream api_help_stream(api_help);
+    std::string response = render_ok(api_help_stream);
     write(conn_fd, response.c_str(), response.size() * sizeof(char));
 }
