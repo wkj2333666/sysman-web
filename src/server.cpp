@@ -175,3 +175,7 @@ void Server::router(const std::string &url, const std::string &method,
         response_not_found(conn_fd, url);
     }
 }
+
+void Server::close_socket() const noexcept {
+    close(sock_fd);
+}
