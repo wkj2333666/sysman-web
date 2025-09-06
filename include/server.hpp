@@ -61,10 +61,10 @@ class Server {
     void run() noexcept;
     static bool stop;
 
-    // Should only be called on fatal errors. This function means
-    // that the server can not run anymore and it must close its
-    // socket before the whole process aborted.
-    // But in normal case, the deconstructor will be called, so 
+    // Should only be called when receiving SIGABRT. This function
+    // means that the server can not run anymore and it must close
+    // its socket before the whole process aborted.
+    // But in normal case, the deconstructor will be called, so
     // the socket will be closed automatically and this function
     // MUST NOT be called!
     void close_socket() const noexcept;

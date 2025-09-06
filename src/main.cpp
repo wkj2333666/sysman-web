@@ -1,13 +1,15 @@
+#include <csignal>
+#include <unistd.h>
+
 #include "server.hpp"
-#include <exception>
 
 Server server("127.0.0.1", 8080);
 
-void fatal_exit() {
-    std::cout << "Fatal error occurred. Closing socket..." << std::endl;
+void sigabrt_cleanup(int signo) {
+    std::cout << "Aborting. Closing socket..." << std::endl;
     server.close_socket();
-    std::cout << "Socket closed." << std::endl;
-    std::_Exit(1);
+    signal(SIGABRT, SIG_DFL);
+    kill(getpid(), SIGABRT);
 }
 
 int main() {
@@ -18,8 +20,8 @@ int main() {
     sa.sa_flags = 0;
     sigaction(SIGINT, &sa, nullptr);
 
-    // set terminate
-    std::set_terminate(fatal_exit);
+    // install SIGABRT handler
+    signal(SIGABRT, sigabrt_cleanup);
 
     // infinite loop, until receive SIGINT
     server.run();

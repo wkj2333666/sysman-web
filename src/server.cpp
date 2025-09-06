@@ -145,11 +145,7 @@ void Server::handle_request(int conn_fd) noexcept {
     }
 }
 
-void sigint_handler(int signo) {
-    if (signo == SIGINT) {
-        Server::stop = true;
-    }
-}
+void sigint_handler(int signo) { Server::stop = true; }
 
 void Server::router(const std::string &url, const std::string &method,
                     int conn_fd) {
@@ -176,6 +172,4 @@ void Server::router(const std::string &url, const std::string &method,
     }
 }
 
-void Server::close_socket() const noexcept {
-    close(sock_fd);
-}
+void Server::close_socket() const noexcept { close(sock_fd); }
