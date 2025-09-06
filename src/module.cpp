@@ -1,6 +1,5 @@
 #include <dlfcn.h>
 #include <format>
-#include <iostream>
 
 #include "diskfree.hpp"
 #include "issue.hpp"
@@ -67,7 +66,7 @@ void Server::use_module(int conn_fd, const std::string &module) {
     }
 
     char *buffer = new char[512];
-    loaded_module_func(buffer, 512);
+    loaded_module_func(buffer);
     response_ok(conn_fd, buffer);
 
     delete[] buffer;
