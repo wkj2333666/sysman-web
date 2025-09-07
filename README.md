@@ -21,6 +21,7 @@ The server can be run directly, or run by make if this way is preferred
 cd build
 make run
 ```
+The main() function will enter an infinite loop, so the server will run until it receives a SIGINT. Then the server will release resources and exit gracefully.
 
 ### API
 The server listens to localhost:8080 by default, which can be modified in src/main.cpp
