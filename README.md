@@ -5,6 +5,7 @@ The project is written in Arch Linux, x86_64 architecture, and doesn't implement
 ### build
 The project is written in cpp, built with cmake
 ```bash
+mkdir build
 cd build
 
 cmake .. -DCMAKE_BUILD_TYPE=Release
