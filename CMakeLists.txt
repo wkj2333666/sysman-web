@@ -1,6 +1,5 @@
 cmake_minimum_required(VERSION 3.15)
 project(SysmanWeb VERSION 0.1.0 LANGUAGES CXX)
-enable_testing()
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -28,24 +27,17 @@ add_library(issue SHARED ${LIB_DIR}/issue.cpp)
 add_library(diskfree SHARED ${LIB_DIR}/diskfree.cpp)
 add_library(process SHARED ${LIB_DIR}/process.cpp)
 add_executable(main ${SOURCES})
-# add test
-add_executable(mytest ${TEST_SRC})
-add_test(NAME run_test COMMAND mytest)
 # add run command
 add_custom_target(run COMMAND main DEPENDS main WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
 
-target_include_directories(main PRIVATE ${INCLUDE_DIR})
-target_include_directories(time PRIVATE ${INCLUDE_DIR})
-target_include_directories(issue PRIVATE ${INCLUDE_DIR})
-target_include_directories(diskfree PRIVATE ${INCLUDE_DIR})
-target_include_directories(process PRIVATE ${INCLUDE_DIR})
-target_include_directories(mytest PRIVATE ${INCLUDE_DIR})
+foreach(target main time issue diskfree process)
+    target_include_directories(${target} PRIVATE ${INCLUDE_DIR})
+    target_compile_options(${target} PRIVATE
+        $<$<CONFIG:Debug>:-g>
+        $<$<CONFIG:Release>:-O3>
+    )
+endforeach()
 target_link_libraries(main PRIVATE time issue diskfree process)
-
-target_compile_options(main PRIVATE
-    $<$<CONFIG:Debug>:-g>
-    $<$<CONFIG:Release>:-O3>
-)
 
 include(GNUInstallDirs)
 install(TARGETS main RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})

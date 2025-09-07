@@ -1,5 +1,6 @@
 #include <csignal>
 #include <unistd.h>
+#include <iostream>
 
 #include "server.hpp"
 
